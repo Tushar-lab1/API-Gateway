@@ -12,3 +12,4 @@ htmlcov/
 .idea/
 .vscode/
 "@ | Set-Content .gitignore
+data/

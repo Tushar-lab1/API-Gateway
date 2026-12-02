@@ -1,3 +1,7 @@
+"""
+A Plugin Contract Interface
+"""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
@@ -6,12 +10,12 @@ from pydantic import BaseModel
 
 
 class PluginCategory(str, Enum):
-    REQUEST = "request"
-    EXECUTION = "execution"
-    OBSERVER = "observer"
+    REQUEST = "request" # dev-note : Inspects or modifies incoming requests (e.g., auth, validation, rate limiting).
+    EXECUTION = "execution" # dev-note : Participates in routing or upstream execution (e.g., load balancing, retries, circuit breaking).
+    OBSERVER = "observer" # dev-note : Passively monitors traffic without altering it (e.g., metrics, tracing, audit logging).
 
 
-@dataclass(frozen=True) #dev-note : (frozen = True) means read-only
+@dataclass(frozen=True) # dev-note : (frozen = True) means read-only. makes instances immutable, preventing a plugin or the gateway from accidentally modifying metadata at runtime.
 class PluginMetadata:
     name: str
     version: str
