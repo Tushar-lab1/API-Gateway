@@ -1,5 +1,6 @@
 from typing import Any
 from fastapi import Request , Response
+from app.core.config import RouteConfig
 
 class GatewayContext:
 
@@ -7,6 +8,7 @@ class GatewayContext:
         self.request: Request = request
         self.response: Response | None = None
         self.state: dict[str , Any] = {}
+        self.route : RouteConfig | None = None
         self.is_aborted: bool = False
 
     def abort(self , response : Response) -> None:
