@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from typing import Any
 
 from app.api.gateway import create_gateway_router
 from app.api.health import router as health_router
@@ -7,22 +8,42 @@ from app.core.pipeline import PipelineEngine
 from app.core.plugin_registry import PluginRegistry
 from app.core.proxy import UpstreamProxy
 from app.core.router import Router
+from app.core.plugin_loader import shutdown_plugins , startup_plugins
+from plugins.auth_plugin import AuthPlugin
+from plugins.logger_plugin import LoggerPlugin
+from plugins.rate_limit_plugin import RateLimitPlugin
+
+from contextlib import asynccontextmanager
 
 
 def create_app(
     config_path: str = "configs/routes.yaml",
     registry: PluginRegistry | None = None,
     proxy: UpstreamProxy | None = None,
+    plugin_configs: dict[str, dict[str, Any]] | None = None,
 ) -> FastAPI:
+    config = load_gateway_config(config_path)
+    gateway_router = Router(config)
+    plugin_registry = registry or PluginRegistry()
+    default_plugins = [LoggerPlugin(), AuthPlugin(), RateLimitPlugin()]
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        # Runs ONCE when the server starts:
+        if registry is None:
+            await startup_plugins(plugin_registry, default_plugins, plugin_configs)
+        yield
+        # Runs ONCE when the server shuts down:
+        if registry is None:
+            await shutdown_plugins(plugin_registry)
+
     app = FastAPI(
         title="Reusable and Pluggable API Gateway",
         description="A modular API Gateway built using FastAPI",
         version="0.1.0",
+        lifespan=lifespan,
     )
 
-    config = load_gateway_config(config_path)
-    gateway_router = Router(config)
-    plugin_registry = registry or PluginRegistry()
     pipeline = PipelineEngine()
     upstream_proxy = proxy or UpstreamProxy()
 
