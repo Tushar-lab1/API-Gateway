@@ -1,3 +1,4 @@
+from typing import Any
 from pydantic import BaseModel , Field , field_validator
 from pathlib import Path
 import yaml
@@ -44,6 +45,7 @@ class GatewayConfig(BaseModel):
     Top level gateway config
     """
     routes: list[RouteConfig] = Field(default_factory=list)
+    plugins: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
 def load_gateway_config(config_path : str | Path) -> GatewayConfig:
     """

@@ -1,5 +1,8 @@
-from fastapi import FastAPI
+import os
+from contextlib import asynccontextmanager
 from typing import Any
+
+from fastapi import FastAPI
 
 from app.api.gateway import create_gateway_router
 from app.api.health import router as health_router
@@ -13,16 +16,16 @@ from plugins.auth_plugin import AuthPlugin
 from plugins.logger_plugin import LoggerPlugin
 from plugins.rate_limit_plugin import RateLimitPlugin
 
-from contextlib import asynccontextmanager
-
 
 def create_app(
-    config_path: str = "configs/routes.yaml",
+    config_path: str | None = None,
     registry: PluginRegistry | None = None,
     proxy: UpstreamProxy | None = None,
     plugin_configs: dict[str, dict[str, Any]] | None = None,
 ) -> FastAPI:
-    config = load_gateway_config(config_path)
+    resolved_config_path = config_path or os.getenv("GATEWAY_CONFIG_PATH", "configs/routes.yaml")
+    config = load_gateway_config(resolved_config_path)
+    resolved_plugin_configs = plugin_configs if plugin_configs is not None else config.plugins
     gateway_router = Router(config)
     plugin_registry = registry or PluginRegistry()
     default_plugins = [LoggerPlugin(), AuthPlugin(), RateLimitPlugin()]
@@ -31,7 +34,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         # Runs ONCE when the server starts:
         if registry is None:
-            await startup_plugins(plugin_registry, default_plugins, plugin_configs)
+            await startup_plugins(plugin_registry, default_plugins, resolved_plugin_configs)
         yield
         # Runs ONCE when the server shuts down:
         if registry is None:

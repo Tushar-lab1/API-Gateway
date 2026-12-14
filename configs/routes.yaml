@@ -22,3 +22,13 @@ routes:
       - logger
       - rate_limit
     strip_prefix: false
+
+plugins:
+  logger:
+    add_timing_header: true
+  auth:
+    api_keys:
+      - dev-secret-key
+  rate_limit:
+    max_requests: 10
+    window_seconds: 60.0
