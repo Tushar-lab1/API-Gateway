@@ -21,6 +21,7 @@ routes:
     plugins:
       - logger
       - rate_limit
+      - cache
     strip_prefix: false
 
 plugins:
@@ -32,3 +33,6 @@ plugins:
   rate_limit:
     max_requests: 10
     window_seconds: 60.0
+  cache:
+    redis_url: redis://localhost:6379/0
+    ttl_seconds: 60

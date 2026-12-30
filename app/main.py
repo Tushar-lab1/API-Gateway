@@ -15,6 +15,7 @@ from app.core.plugin_loader import shutdown_plugins , startup_plugins
 from plugins.auth_plugin import AuthPlugin
 from plugins.logger_plugin import LoggerPlugin
 from plugins.rate_limit_plugin import RateLimitPlugin
+from plugins.cache_plugin import CachePlugin
 
 
 def create_app(
@@ -28,7 +29,7 @@ def create_app(
     resolved_plugin_configs = plugin_configs if plugin_configs is not None else config.plugins
     gateway_router = Router(config)
     plugin_registry = registry or PluginRegistry()
-    default_plugins = [LoggerPlugin(), AuthPlugin(), RateLimitPlugin()]
+    default_plugins = [LoggerPlugin(), AuthPlugin(), RateLimitPlugin(), CachePlugin()]
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
